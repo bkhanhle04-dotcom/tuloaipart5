@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenlish TOEIC - Checklist Câu Từ Loại (Word Form)</title>
+<style>
+:root {
+    --zenlish-blue: #0037f4;
+    --zenlish-orange: #ff7900;
+    --zenlish-light: #eff6ff;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --dark: #0f172a;
+    --gray: #64748b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background: #f1f5f9; color: var(--dark); padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; user-select: none; -webkit-user-select: none; }
+#app { background: white; max-width: 850px; width: 100%; padding: 25px; border-radius: 20px; box-shadow: 0 15px 30px rgba(0, 55, 244, 0.08); margin-top: 10px; border-top: 6px solid var(--zenlish-blue); position: relative; }
+.brand-header { text-align: center; margin-bottom: 20px; }
+.brand-title { color: var(--zenlish-blue); font-size: 2.2rem; font-weight: 800; letter-spacing: 1px; }
+.brand-subtitle { color: var(--zenlish-orange); font-size: 0.9rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.status-bar { display: flex; justify-content: space-between; align-items: center; background: var(--zenlish-light); padding: 12px 18px; border-radius: 10px; font-weight: bold; margin-bottom: 15px; flex-wrap: wrap; gap: 8px; }
+#timer { color: var(--zenlish-blue); font-size: 1.1rem; }
+#mastery-counter { color: var(--zenlish-orange); font-size: 0.95rem; margin-left: 12px; }
+#survival-countdown { font-size: 1.5rem; color: var(--zenlish-orange); font-weight: 800; background: #fff; padding: 4px 16px; border-radius: 8px; border: 2px solid var(--zenlish-orange); box-shadow: 0 4px 6px rgba(255,121,0,0.1); }
+.progress-container { height: 8px; width: 100%; background: #e2e8f0; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--zenlish-blue), var(--zenlish-orange)); width: 0%; transition: width 0.3s; }
+.badge { background: var(--zenlish-blue); color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: inline-block; margin-bottom: 15px; text-transform: uppercase; }
+.screen { display: none; }
+.screen.active { display: block; }
+input[type="text"] { width: 100%; padding: 15px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; margin-bottom: 15px; outline: none; text-align: center; font-weight: 600; }
+input[type="text"]:focus { border-color: var(--zenlish-blue); box-shadow: 0 0 0 3px rgba(0,55,244,0.1); }
+button.btn-core { background: var(--zenlish-blue); color: white; border: none; padding: 15px 30px; font-size: 1.05rem; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; box-shadow: 0 4px 6px rgba(0, 55, 244, 0.2); }
+button.btn-core:hover { background: #002bc5; }
+h3 { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; color: #1e293b; }
+.hint-line { text-align: center; color: var(--gray); font-size: 0.88rem; margin: -8px 0 12px; }
+.sentence-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 10px; font-size: 1.05rem; margin: 12px 0; line-height: 1.6; }
+.context-note { text-align: center; color: var(--zenlish-blue); font-size: 0.9rem; font-weight: 600; margin: 8px 0 4px; }
+/* FLASHCARD */
+.flashcard-wrapper { display: flex; flex-direction: column; align-items: center; margin: 15px 0; }
+.flashcard { width: 100%; min-height: 180px; background: linear-gradient(135deg, var(--zenlish-blue), #1d4ed8); color: white; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; box-shadow: 0 8px 16px rgba(0,37,244,0.15); }
+.flashcard .word { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; }
+.flashcard .back-content { display: none; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px; width: 100%; margin-top: 8px; font-size: 0.9rem; line-height: 1.55; text-align: left; }
+.flashcard.flipped { background: #1e293b; }
+.flashcard.flipped .back-content { display: block; }
+.fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 15px; display: none; }
+.btn-fc { padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; }
+.fc-status-line { text-align: center; color: var(--gray); font-size: 0.9rem; margin-top: 10px; }
+/* MC shared */
+.opt-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+.opt-btn, .survival-btn { padding: 14px 18px; border: 2px solid #cbd5e1; background: white; border-radius: 10px; cursor: pointer; text-align: left; font-weight: 600; font-size: 1rem; color: #1e293b; transition: all 0.2s; }
+.opt-btn:hover, .survival-btn:hover { border-color: var(--zenlish-blue); transform: translateY(-1px); background: var(--zenlish-light); }
+.opt-btn.correct, .survival-btn.correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+.opt-btn.wrong, .survival-btn.wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+/* RESULT */
+.celebration-text { color: var(--zenlish-blue); font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
+.certificate-container { margin: 20px 0; display: flex; flex-direction: column; align-items: center; }
+#canvas-cert { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+.btn-download { background: var(--zenlish-orange); color: white; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 20px; }
+.btn-alt { background: #64748b; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+.btn-alt:hover { opacity: 0.9; }
+.review-section { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; margin-top: 25px; text-align: left; display: none; max-height: 450px; overflow-y: auto; }
+.review-item { padding: 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.92rem; line-height: 1.5; }
+.review-item strong { color: var(--zenlish-blue); font-size: 1.02rem; }
+.mastery-box { background: var(--zenlish-light); border-radius: 10px; padding: 20px; text-align: center; margin: 15px 0; }
+.mastery-pct { font-size: 2.4rem; font-weight: 800; color: var(--zenlish-blue); }
+</style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+<div id="app">
+    <div class="brand-header">
+        <div class="brand-title">ZENLISH</div>
+        <div class="brand-subtitle">CHECKLIST CÂU TỪ LOẠI - WORD FORM</div>
+    </div>
+    <div class="status-bar" id="status-area" style="display:none;">
+        <span id="stage-title">Checklist</span>
+        <div>
+            <span id="survival-countdown" style="display:none; margin-right:10px;">5s</span>
+            <span id="timer">00:00</span>
+            <span id="mastery-counter">Đã đạt: 0/0</span>
+        </div>
+    </div>
+    <div class="progress-container" id="progress-area" style="display:none;"><div class="progress-fill" id="progress"></div></div>
+
+    <!-- LOGIN -->
+    <div id="screen-login" class="screen active" style="text-align:center;">
+        <h3 style="margin-bottom:20px; font-weight:700; font-size:1.3rem; color:var(--zenlish-blue);">Checklist: Nắm Chắc Câu Từ Loại (Word Form)</h3>
+        <p style="color:var(--gray); font-size:1rem; margin-bottom:25px; line-height:1.6;">Bài kiểm tra ~20 phút xác nhận bạn nắm chắc <strong>3 bước làm bài</strong> và các cụm công thức hay gặp (Noun, Pronoun, Adjective, Adverb). Cần đạt <strong>chính xác ≥90%</strong> mới hoàn thành và nhận Chứng nhận — sai câu nào sẽ được hỏi lại chính câu đó ở vòng Chốt Hạ.</p>
+        <input type="text" id="student-name" placeholder="NHẬP HỌ TÊN CỦA BẠN..." autocomplete="off">
+        <button class="btn-core" onclick="validateLogin()">BẮT ĐẦU CHECKLIST</button>
+    </div>
+
+    <!-- GAMEPLAY -->
+    <div id="screen-game" class="screen">
+        <div class="badge" id="round-badge">BƯỚC 0: ÔN NHANH CHIẾN LƯỢC</div>
+
+        <div id="game-flashcard" class="sub-game" style="display:none;">
+            <h3>Ôn nhanh 3 bước + công thức trước khi vào bài — bấm "Cần đọc lại" nếu chưa chắc:</h3>
+            <div class="flashcard-wrapper">
+                <div class="flashcard" id="main-card">
+                    <div class="word" id="fc-word">Tiêu đề</div>
+                    <div class="back-content" id="fc-back">Nội dung</div>
+                </div>
+                <div class="fc-actions" id="fc-buttons">
+                    <button class="btn-fc" style="background:var(--zenlish-orange);" onclick="handleFlashcardAction(false)">Cần đọc lại ❌</button>
+                    <button class="btn-fc" style="background:var(--success);" onclick="handleFlashcardAction(true)">Đã nắm rõ ➔</button>
+                </div>
+            </div>
+            <p class="fc-status-line" id="fc-status-line"></p>
+        </div>
+
+        <div id="game-mc" class="sub-game" style="display:none;">
+            <h3 id="mc-prompt-title">Câu hỏi:</h3>
+            <div id="mc-prompt-body"></div>
+            <div class="opt-grid" id="mc-options-box"></div>
+        </div>
+
+        <div id="game-survival" class="sub-game" style="display:none;">
+            <h3 id="survival-prompt">Phản xạ chớp nhoáng (5 giây/câu):</h3>
+            <div class="opt-grid" id="survival-options-box"></div>
+        </div>
+
+        <div id="game-chotha" class="sub-game" style="display:none;">
+            <h3 id="chotha-title">Chặng Chốt Hạ — làm lại đúng câu bạn từng sai:</h3>
+            <div id="chotha-prompt-body" style="text-align:center; font-size:1.05rem; margin-bottom:10px;"></div>
+            <div class="opt-grid" id="chotha-options-box"></div>
+        </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="screen-result" class="screen" style="text-align:center;">
+        <div class="celebration-text" id="celebration-title">CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH!</div>
+        <p style="color:var(--gray); font-size:1.05rem; margin-bottom:5px;" id="result-summary"></p>
+        <div class="mastery-box">
+            <div class="mastery-pct" id="mastery-pct-display">0%</div>
+            <div style="color:var(--gray);">độ chính xác Câu Từ Loại</div>
+        </div>
+        <div class="certificate-container">
+            <canvas id="canvas-cert" width="800" height="550"></canvas>
+            <button class="btn-download" onclick="downloadCertificate()">📥 TẢI CHỨNG NHẬN ĐIỆN TỬ</button>
+        </div>
+        <div class="end-actions">
+            <button class="btn-alt" style="background:var(--zenlish-blue);" onclick="toggleTheorySection()">📖 XEM LẠI ĐIỂM SAI</button>
+            <button class="btn-alt" onclick="restartQuiz()">🔄 LÀM LẠI ĐỂ KHẮC SÂU</button>
+        </div>
+        <div class="review-section" id="review-box">
+            <h3 style="border-bottom:2px solid var(--zenlish-blue); padding-bottom:8px; margin-bottom:10px;">Các câu cần ôn lại</h3>
+            <div id="review-list-content"></div>
+        </div>
+    </div>
+</div>
+<script>
+function honestyShuffle(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+// ==================== DATA: FLASHCARD (8 cards) ====================
+const STRATEGY_CARDS = [
+    { title: "3 BƯỚC LÀM BÀI TỪ LOẠI", back: "B1: Xét từ loại phía TRƯỚC và SAU chỗ trống.<br>B2: Xác định từ loại cần điền dựa vào công thức tương ứng.<br>B3: Quan sát đáp án, chọn đúng từ loại." },
+    { title: "ĐỘNG TỪ PHÍA TRƯỚC CHỖ TRỐNG", back: "Linking V (tobe, become, seem, look...) → Adj<br>Ngoại động từ → bắt buộc N/Đại từ tân ngữ làm Tân ngữ (O)<br>Nội động từ → cộng Adv<br>Test: ghép V với 'ai/cái gì' — hợp lý = Ngoại V." },
+    { title: "CỤM DANH TỪ THƯỜNG GẶP", back: "HĐT+N, HĐT+Adj+N, HĐT+Adv+Adj+N, Adj+Adj+N, N's+N (sở hữu), N+N (danh từ ghép).<br>Cụm N kết thúc khi gặp Giới từ hoặc Liên từ." },
+    { title: "MẪU CÂU HAY GẶP VỚI DANH TỪ", back: "HĐT + [N] + Prep<br>Ngoại V + [N] + Adv<br>Prep + [N] / [V-ing]<br>Find/Keep/Make/Consider/Leave/Call/Deem + O(N) + Adj" },
+    { title: "QUY TẮC ĐẠI TỪ", back: "Chủ ngữ cần V theo sau.<br>Tính từ sở hữu cần N theo sau.<br>Đại từ sở hữu đã có sẵn N (nếu sau CÓ N thì loại đại từ sở hữu).<br>Tân ngữ/Phản thân: đều đứng sau Ngoại V/Prep — phân biệt bằng nghĩa (tác động lên người khác vs tự làm)." },
+    { title: "TÍNH TỪ — VỊ TRÍ THƯỜNG GẶP", back: "Trước N: HĐT+Adj+N.<br>Sau Linking V: seem/appear to, look, sound, become, feel, smell, taste, prove, remain.<br>Đặc biệt: Find/Keep/Make/Consider/Leave/Call/Deem + O + Adj." },
+    { title: "V-ING vs V-ED LÀM TÍNH TỪ", back: "V-ing (chủ động): bản chất sự vật tự phát ra tính chất, TÁC ĐỘNG lên người khác.<br>V-ed/P2 (bị động): BỊ đối tượng khác tác động mới có tính chất đó.<br>VD: The book was boring (bản chất chán) vs I was bored (bị chán)." },
+    { title: "TRẠNG TỪ — VỊ TRÍ & CÁC LOẠI", back: "Bổ nghĩa V: Adv+V hoặc V+Adv. Bổ nghĩa Adj: Adv+Adj. Bổ nghĩa Adv khác: Adv+Adv. Bổ nghĩa cả câu: Adv, S+V.<br>Tần suất: always, usually, often, sometimes, rarely, never.<br>Mức độ: very/so, too, extremely, enough, quite/rather." }
+];
+
+// ==================== DATA: STRUCTURE DIAGNOSIS (Trước & Sau, 15 items) ====================
+const STRUCT_ITEMS = [
+    { sentence: "We need to hire a new _______.", context: "Trước: Ngoại V 'hire' (thuê ai/cái gì → hợp lý với người) | Sau: hết câu", options: ["Danh từ (N)", "Tính từ (Adj)", "Trạng từ (Adv)", "Động tính từ (V-ing)"], correct: "Danh từ (N)" },
+    { sentence: "The manager reviewed the report _______.", context: "Trước: đã có Tân ngữ 'the report' | Sau: hết câu → bổ nghĩa cho động từ", options: ["Trạng từ (Adv)", "Tính từ (Adj)", "Danh từ (N)", "Động tính từ (V-ed)"], correct: "Trạng từ (Adv)" },
+    { sentence: "The results of the survey seem _______.", context: "Trước: Linking Verb 'seem'", options: ["Tính từ (Adj)", "Danh từ (N)", "Trạng từ (Adv)", "Động từ nguyên mẫu"], correct: "Tính từ (Adj)" },
+    { sentence: "The _______ committee reviewed all applications carefully.", context: "Trước: Hạn định từ 'The' | Sau: Danh từ 'committee'", options: ["Tính từ (Adj)", "Trạng từ (Adv)", "Danh từ (N)", "Động tính từ (V-ed)"], correct: "Tính từ (Adj)" },
+    { sentence: "The company hired a new sales _______.", context: "Trước: Danh từ 'sales' (Danh từ ghép N+N) | Sau: hết câu", options: ["Danh từ (N)", "Tính từ (Adj)", "Trạng từ (Adv)", "Giới từ"], correct: "Danh từ (N)" },
+    { sentence: "She works _______ to meet the deadline.", context: "Trước: Nội động từ 'works' (làm việc — không hợp lý ghép 'ai/cái gì')", options: ["Trạng từ (Adv)", "Tính từ (Adj)", "Danh từ (N)", "Đại từ"], correct: "Trạng từ (Adv)" },
+    { sentence: "The _______ of the meeting will be sent tomorrow.", context: "Trước: Hạn định từ 'The' | Sau: Giới từ 'of' → Mẫu HĐT+[N]+Prep", options: ["Danh từ (N)", "Tính từ (Adj)", "Trạng từ (Adv)", "Động tính từ (V-ing)"], correct: "Danh từ (N)" },
+    { sentence: "This is a highly _______ candidate.", context: "Trước: Trạng từ mức độ 'highly' | Sau: Danh từ 'candidate'", options: ["Tính từ (Adj)", "Danh từ (N)", "Trạng từ (Adv)", "Động từ"], correct: "Tính từ (Adj)" },
+    { sentence: "The employees found the new policy _______.", context: "Cấu trúc đặc biệt: found + O('the new policy') + ___", options: ["Tính từ (Adj)", "Danh từ (N)", "Trạng từ (Adv)", "Động tính từ (V-ing chỉ hành động)"], correct: "Tính từ (Adj)" },
+    { sentence: "He completed the project _______.", context: "Trước: đã có Tân ngữ 'the project' | Sau: hết câu", options: ["Trạng từ (Adv)", "Tính từ (Adj)", "Danh từ (N)", "Động tính từ (V-ed)"], correct: "Trạng từ (Adv)" },
+    { sentence: "All _______ must submit their reports by Friday.", context: "Trước: Hạn định từ 'All' | Sau: Động từ 'must submit' (cần Chủ ngữ số nhiều)", options: ["Danh từ (N, số nhiều)", "Tính từ (Adj)", "Trạng từ (Adv)", "Đại từ sở hữu"], correct: "Danh từ (N, số nhiều)" },
+    { sentence: "Before _______ the contract, please read it carefully.", context: "Sau Giới từ 'Before' + có Tân ngữ 'the contract' theo sau → cần V-ing", options: ["Động tính từ (V-ing)", "Danh từ (N)", "Tính từ (Adj)", "Động từ nguyên mẫu"], correct: "Động tính từ (V-ing)" },
+    { sentence: "The manager's _______ was well received by the board.", context: "Trước: Sở hữu cách \"manager's\" (N's + N) | Sau: Động từ 'was'", options: ["Danh từ (N)", "Tính từ (Adj)", "Trạng từ (Adv)", "Động tính từ (V-ing)"], correct: "Danh từ (N)" },
+    { sentence: "The design team worked _______ to finish on time.", context: "Trước: Nội động từ 'worked'", options: ["Trạng từ (Adv)", "Tính từ (Adj)", "Danh từ (N)", "Giới từ"], correct: "Trạng từ (Adv)" },
+    { sentence: "This laptop feels quite _______.", context: "Trước: Linking Verb 'feels' + Trạng từ mức độ 'quite'", options: ["Tính từ (Adj)", "Danh từ (N)", "Trạng từ (Adv)", "Động từ"], correct: "Tính từ (Adj)" }
+];
+
+// ==================== DATA: PRONOUN POSITION (12 items) ====================
+const PRONOUN_ITEMS = [
+    { sentence: "_______ introduced her to the board of directors.", context: "Sau chỗ trống là Động từ 'introduced' → cần Chủ ngữ", options: ["He (Chủ ngữ)", "Him (Tân ngữ)", "His (Sở hữu Adj)", "Himself (Phản thân)"], correct: "He (Chủ ngữ)" },
+    { sentence: "Mr. Smith introduced _______ to the board (giới thiệu một người KHÁC).", context: "Sau Ngoại V 'introduced' — nghĩa: tác động lên người khác", options: ["her (Tân ngữ)", "she (Chủ ngữ)", "hers (Sở hữu đại từ)", "herself (Phản thân)"], correct: "her (Tân ngữ)" },
+    { sentence: "Mr. Smith introduced _______ to the board (TỰ giới thiệu bản thân).", context: "Sau Ngoại V 'introduced' — nghĩa: chủ ngữ tự làm với chính mình", options: ["himself (Phản thân)", "him (Tân ngữ)", "his (Sở hữu Adj)", "he (Chủ ngữ)"], correct: "himself (Phản thân)" },
+    { sentence: "_______ car is parked outside.", context: "Sau chỗ trống là Danh từ 'car' → cần Tính từ sở hữu", options: ["Her (Sở hữu Adj)", "She (Chủ ngữ)", "Hers (Sở hữu đại từ)", "Herself (Phản thân)"], correct: "Her (Sở hữu Adj)" },
+    { sentence: "This laptop is _______.", context: "Sau chỗ trống không có Danh từ nào (hết câu) → cần Đại từ sở hữu (đã bao gồm N)", options: ["hers (Sở hữu đại từ)", "her (Sở hữu Adj)", "she (Chủ ngữ)", "herself (Phản thân)"], correct: "hers (Sở hữu đại từ)" },
+    { sentence: "_______ will attend the conference next week.", context: "Sau chỗ trống là Động từ 'will attend' → cần Chủ ngữ", options: ["They (Chủ ngữ)", "Them (Tân ngữ)", "Their (Sở hữu Adj)", "Theirs (Sở hữu đại từ)"], correct: "They (Chủ ngữ)" },
+    { sentence: "The manager gave _______ department a new budget.", context: "Sau chỗ trống là Danh từ 'department' → cần Tính từ sở hữu", options: ["his (Sở hữu Adj)", "he (Chủ ngữ)", "him (Tân ngữ)", "his (Sở hữu đại từ, đồng dạng nhưng sai vì có N theo sau)"], correct: "his (Sở hữu Adj)" },
+    { sentence: "That idea was _______.", context: "Sau chỗ trống không có Danh từ (hết câu) → cần Đại từ sở hữu", options: ["mine (Sở hữu đại từ)", "my (Sở hữu Adj)", "I (Chủ ngữ)", "myself (Phản thân)"], correct: "mine (Sở hữu đại từ)" },
+    { sentence: "She bought a gift for _______ (tặng cho người KHÁC).", context: "Sau Giới từ 'for' — nghĩa: tác động lên người khác", options: ["him (Tân ngữ)", "he (Chủ ngữ)", "his (Sở hữu Adj)", "himself (Phản thân)"], correct: "him (Tân ngữ)" },
+    { sentence: "She bought a gift for _______ (tự mua tặng CHÍNH MÌNH).", context: "Sau Giới từ 'for' — nghĩa: chủ ngữ tự làm cho chính mình", options: ["herself (Phản thân)", "her (Tân ngữ)", "hers (Sở hữu đại từ)", "she (Chủ ngữ)"], correct: "herself (Phản thân)" },
+    { sentence: "_______ has already signed the contract.", context: "Sau chỗ trống là Động từ 'has signed' → cần Chủ ngữ", options: ["She (Chủ ngữ)", "Her (Tân ngữ)", "Hers (Sở hữu đại từ)", "Herself (Phản thân)"], correct: "She (Chủ ngữ)" },
+    { sentence: "The team completed _______ tasks ahead of schedule.", context: "Sau chỗ trống là Danh từ 'tasks' → cần Tính từ sở hữu", options: ["their (Sở hữu Adj)", "them (Tân ngữ)", "theirs (Sở hữu đại từ)", "themselves (Phản thân)"], correct: "their (Sở hữu Adj)" }
+];
+
+// ==================== DATA: V-ING vs V-ED (10 items, 5 pairs) ====================
+const VINGVED_ITEMS = [
+    { sentence: "The movie was quite _______.", context: "Bộ phim TỰ nó gây ra cảm giác (chủ động)", options: ["boring", "bored"], correct: "boring" },
+    { sentence: "I was _______ during the entire movie.", context: "'Tôi' BỊ tác động bởi bộ phim (bị động)", options: ["bored", "boring"], correct: "bored" },
+    { sentence: "The news was absolutely _______.", context: "Tin tức TỰ nó gây sốc (chủ động)", options: ["shocking", "shocked"], correct: "shocking" },
+    { sentence: "Everyone was _______ by the unexpected news.", context: "Mọi người BỊ tin tức tác động (bị động)", options: ["shocked", "shocking"], correct: "shocked" },
+    { sentence: "The lecture was genuinely _______.", context: "Bài giảng TỰ nó thú vị (chủ động)", options: ["interesting", "interested"], correct: "interesting" },
+    { sentence: "The students were _______ in the new topic.", context: "Học sinh BỊ/CẢM THẤY hứng thú (bị động)", options: ["interested", "interesting"], correct: "interested" },
+    { sentence: "The test results were quite _______.", context: "Kết quả TỰ nó gây bất ngờ (chủ động)", options: ["surprising", "surprised"], correct: "surprising" },
+    { sentence: "We were all _______ by the test results.", context: "Chúng tôi BỊ kết quả làm bất ngờ (bị động)", options: ["surprised", "surprising"], correct: "surprised" },
+    { sentence: "The game was really _______ to watch.", context: "Trận đấu TỰ nó gay cấn (chủ động)", options: ["exciting", "excited"], correct: "exciting" },
+    { sentence: "The fans were extremely _______ about the victory.", context: "Người hâm mộ BỊ/CẢM THẤY phấn khích (bị động)", options: ["excited", "exciting"], correct: "excited" }
+];
+
+// ==================== DATA: STRUCTURE RECALL (10 items) ====================
+const RECALL_ITEMS = [
+    { question: "Từ nào KHÔNG thuộc nhóm động từ đặc biệt (V + O + Adj)?", options: ["Give", "Keep", "Consider", "Deem"], correct: "Give" },
+    { question: "Từ nào KHÔNG phải Linking Verb?", options: ["Build", "Seem", "Look", "Become"], correct: "Build" },
+    { question: "Cụm danh từ nào ĐÚNG cấu trúc?", options: ["Adv + Adv + N", "Adj + Adj + N", "N + Adv", "Prep + Adj"], correct: "Adj + Adj + N" },
+    { question: "Danh từ ghép (Compound Noun) có cấu trúc là:", options: ["N + Adv", "Adj + N", "N + N", "Adv + N"], correct: "N + N" },
+    { question: "Cụm danh từ thường KẾT THÚC khi gặp:", options: ["Tính từ", "Trạng từ", "Giới từ hoặc Liên từ", "Động từ"], correct: "Giới từ hoặc Liên từ" },
+    { question: "Danh từ đếm được số ít đứng một mình (không Hạn định từ) thì:", options: ["Luôn luôn SAI ngữ pháp", "Luôn luôn đúng", "Chỉ đúng ở đầu câu", "Tùy ngữ cảnh"], correct: "Luôn luôn SAI ngữ pháp" },
+    { question: "Trạng từ bổ nghĩa cho CẢ CÂU thường đứng ở đâu?", options: ["Giữa câu, không dấu phẩy", "Đầu câu, có dấu phẩy", "Cuối câu, không dấu phẩy", "Ngay sau danh từ chính"], correct: "Đầu câu, có dấu phẩy" },
+    { question: "Từ nào KHÔNG phải trạng từ chỉ tần suất?", options: ["Quite", "Often", "Rarely", "Never"], correct: "Quite" },
+    { question: "'To be' đóng vai trò Trợ động từ khi đi với:", options: ["Adj hoặc N", "V-ing hoặc V-ed/P2", "Trạng từ mức độ", "Giới từ"], correct: "V-ing hoặc V-ed/P2" },
+    { question: "Nếu 'to be' là Linking Verb, công thức đúng là:", options: ["to be + Prep", "to be + Adv + V-ed", "to be + Adj/N", "to be + V-ing bắt buộc"], correct: "to be + Adj/N" }
+];
+
+// ==================== DATA: TRANSITIVE / INTRANSITIVE (8 items) ====================
+const TRANSITIVE_ITEMS = [
+    { verb: "buy", context: "'mua cái gì' — hợp lý", correct: "Ngoại động từ (cần N/Đại từ tân ngữ)" },
+    { verb: "arrive", context: "'đến ai/cái gì' — KHÔNG hợp lý", correct: "Nội động từ (cần Trạng từ)" },
+    { verb: "meet", context: "'gặp ai' — hợp lý", correct: "Ngoại động từ (cần N/Đại từ tân ngữ)" },
+    { verb: "work", context: "'làm việc ai/cái gì' — KHÔNG hợp lý", correct: "Nội động từ (cần Trạng từ)" },
+    { verb: "complete", context: "'hoàn thành cái gì' — hợp lý", correct: "Ngoại động từ (cần N/Đại từ tân ngữ)" },
+    { verb: "happen", context: "'xảy ra ai/cái gì' — KHÔNG hợp lý", correct: "Nội động từ (cần Trạng từ)" },
+    { verb: "review", context: "'xem xét cái gì' — hợp lý", correct: "Ngoại động từ (cần N/Đại từ tân ngữ)" },
+    { verb: "hire", context: "'thuê ai' — hợp lý", correct: "Ngoại động từ (cần N/Đại từ tân ngữ)" }
+];
+const TRANSITIVE_OPTIONS = ["Ngoại động từ (cần N/Đại từ tân ngữ)", "Nội động từ (cần Trạng từ)"];
+
+// ==================== DATA: FULL APPLICATION (18 items) ====================
+const APPLY_ITEMS = [
+    { sentence: "We need to hire a new _______.", options: ["account", "accountant", "accounting", "accountable"], correct: "accountant" },
+    { sentence: "The manager reviewed the report _______.", options: ["careful", "carefully", "care", "caring"], correct: "carefully" },
+    { sentence: "The results of the survey seem _______.", options: ["promise", "promising", "promisingly", "promised"], correct: "promising" },
+    { sentence: "The _______ committee reviewed all applications carefully.", options: ["select", "selective", "selectively", "selection"], correct: "selective" },
+    { sentence: "The company hired a new sales _______.", options: ["manage", "manager", "management", "managerial"], correct: "manager" },
+    { sentence: "She works _______ to meet the deadline.", options: ["efficient", "efficiently", "efficiency", "efficiencies"], correct: "efficiently" },
+    { sentence: "The _______ of the meeting will be sent tomorrow.", options: ["summarize", "summary", "summarized", "summarizing"], correct: "summary" },
+    { sentence: "This is a highly _______ candidate.", options: ["qualify", "qualified", "qualification", "qualifying"], correct: "qualified" },
+    { sentence: "The employees found the new policy _______.", options: ["confuse", "confusing", "confusion", "confused"], correct: "confusing" },
+    { sentence: "He completed the project _______.", options: ["success", "successful", "successfully", "succeed"], correct: "successfully" },
+    { sentence: "All _______ must submit their reports by Friday.", options: ["employ", "employee", "employees", "employment"], correct: "employees" },
+    { sentence: "Before _______ the contract, please read it carefully.", options: ["sign", "signing", "signature", "signed"], correct: "signing" },
+    { sentence: "The manager's _______ was well received by the board.", options: ["propose", "proposal", "proposed", "proposing"], correct: "proposal" },
+    { sentence: "The design team worked _______ to finish on time.", options: ["diligent", "diligently", "diligence", "diligences"], correct: "diligently" },
+    { sentence: "The movie was quite _______.", options: ["bore", "boring", "bored", "boredom"], correct: "boring" },
+    { sentence: "Everyone was _______ by the unexpected announcement.", options: ["shock", "shocking", "shocked", "shockingly"], correct: "shocked" },
+    { sentence: "_______ introduced her to the board of directors.", options: ["He", "Him", "His", "Himself"], correct: "He" },
+    { sentence: "Mr. Smith introduced _______ to the board of directors (chính ông ấy).", options: ["he", "him", "his", "himself"], correct: "himself" }
+];
+
+// ==================== STATE ====================
+let studentName = "";
+let elapsedSeconds = 0, timerInterval = null;
+let currentSubGame = "";
+let masteryRecord = {}; // itemId -> {correct: null|bool, chotha: null|bool}
+let itemRegistry = []; // {id, label, prompt, options, correct}
+let totalUnits = 0, doneUnits = 0;
+
+let fcQueue = [], fcTotal = 0, fcFlipTimeout;
+let structQueue = [], structIdx = 0;
+let pronounQueue = [], pronounIdx = 0;
+let vingvedQueue = [], vingvedIdx = 0;
+let recallQueue = [], recallIdx = 0;
+let transQueue = [], transIdx = 0;
+let applyQueue = [], applyIdx = 0;
+let survivalQueue = [], survivalIdx = 0, survivalTimer = null, survivalSecs = 5;
+let chothaQueue = [], chothaIdx = 0, chothaRoundNum = 0;
+
+function setProgress(val) { document.getElementById("progress").style.width = Math.min(100, Math.round(val)) + "%"; }
+function incrementDone(n = 1) { doneUnits += n; setProgress((doneUnits / totalUnits) * 100); }
+function recordResult(id, label, prompt, options, correct, isCorrect) {
+    if (!masteryRecord[id]) { masteryRecord[id] = { correct: null, chotha: null }; itemRegistry.push({ id, label, prompt, options, correct }); }
+    masteryRecord[id].correct = isCorrect;
+    updateMasteryCounter();
+}
+function isItemMastered(id) {
+    let r = masteryRecord[id];
+    if (!r) return false;
+    if (r.chotha === true) return true;
+    return r.correct === true;
+}
+function updateMasteryCounter() {
+    let mastered = itemRegistry.filter(it => isItemMastered(it.id)).length;
+    document.getElementById("mastery-counter").innerText = `Đã đạt: ${mastered}/${itemRegistry.length}`;
+}
+
+function validateLogin() {
+    let input = document.getElementById("student-name").value.trim();
+    if (!input) { alert("Vui lòng điền họ và tên!"); return; }
+    studentName = input.toUpperCase();
+    document.getElementById("screen-login").classList.remove("active");
+    document.getElementById("screen-game").classList.add("active");
+    document.getElementById("status-area").style.display = "flex";
+    document.getElementById("progress-area").style.display = "block";
+    resetStateAndStart();
+}
+function resetStateAndStart() {
+    masteryRecord = {}; itemRegistry = []; chothaRoundNum = 0;
+    totalUnits = STRUCT_ITEMS.length + PRONOUN_ITEMS.length + VINGVED_ITEMS.length + RECALL_ITEMS.length + TRANSITIVE_ITEMS.length + APPLY_ITEMS.length + 30;
+    doneUnits = 0;
+    setProgress(0);
+    updateMasteryCounter();
+    startStopwatch();
+    runFlashcardStage();
+}
+function startStopwatch() {
+    clearInterval(timerInterval); elapsedSeconds = 0;
+    timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        let m = Math.floor(elapsedSeconds / 60), s = elapsedSeconds % 60;
+        document.getElementById("timer").innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }, 1000);
+}
+function hideAllSubGames() {
+    document.querySelectorAll('.sub-game').forEach(g => g.style.display = 'none');
+    document.getElementById("survival-countdown").style.display = 'none';
+    clearInterval(survivalTimer);
+    clearTimeout(fcFlipTimeout);
+}
+
+// ==================== BƯỚC 0: FLASHCARD ====================
+function runFlashcardStage() {
+    hideAllSubGames();
+    currentSubGame = "flashcard";
+    document.getElementById("game-flashcard").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Bước 0: Ôn Chiến Lược";
+    document.getElementById("round-badge").innerText = "BƯỚC 0: ÔN NHANH CHIẾN LƯỢC";
+    fcQueue = honestyShuffle(STRATEGY_CARDS.map((c, i) => i));
+    fcTotal = fcQueue.length;
+    showFlashcard();
+}
+function showFlashcard() {
+    if (fcQueue.length === 0) { runStructStage(); return; }
+    document.getElementById("fc-status-line").innerText = `Còn ${fcQueue.length}/${fcTotal} thẻ cần rà soát trong vòng này`;
+    clearTimeout(fcFlipTimeout);
+    let card = document.getElementById("main-card");
+    card.classList.remove("flipped");
+    document.getElementById("fc-buttons").style.display = "none";
+    let data = STRATEGY_CARDS[fcQueue[0]];
+    document.getElementById("fc-word").innerText = data.title;
+    document.getElementById("fc-back").innerHTML = data.back;
+    fcFlipTimeout = setTimeout(() => {
+        card.classList.add("flipped");
+        document.getElementById("fc-buttons").style.display = "grid";
+    }, 700);
+}
+function handleFlashcardAction(isEasy) {
+    let idx = fcQueue.shift();
+    if (isEasy) { showFlashcard(); }
+    else { fcQueue.push(idx); showFlashcard(); }
+}
+
+// ==================== SHARED MC RENDERER ====================
+function renderMCQuestion(containerId, options, correctText, onResolved) {
+    let box = document.getElementById(containerId); box.innerHTML = "";
+    let resolved = false;
+    options.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "opt-btn"; btn.innerText = opt;
+        btn.onclick = () => {
+            if (resolved) return; resolved = true;
+            document.querySelectorAll(`#${containerId} .opt-btn`).forEach(b => b.style.pointerEvents = "none");
+            let isCorrect = (opt === correctText);
+            btn.classList.add(isCorrect ? "correct" : "wrong");
+            if (!isCorrect) document.querySelectorAll(`#${containerId} .opt-btn`).forEach(b => { if (b.innerText === correctText) b.classList.add("correct"); });
+            setTimeout(() => onResolved(isCorrect), isCorrect ? 600 : 1300);
+        };
+        box.appendChild(btn);
+    });
+}
+
+// ==================== CHẶNG 1: TRƯỚC & SAU CHỖ TRỐNG ====================
+function runStructStage() {
+    hideAllSubGames();
+    currentSubGame = "struct";
+    document.getElementById("game-mc").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 1: Trước & Sau Chỗ Trống";
+    structQueue = honestyShuffle(STRUCT_ITEMS.map((s, i) => i));
+    structIdx = 0;
+    showStructQuestion();
+}
+function showStructQuestion() {
+    if (structIdx >= structQueue.length) { runPronounStage(); return; }
+    let item = STRUCT_ITEMS[structQueue[structIdx]];
+    let id = `struct-${structQueue[structIdx]}`;
+    document.getElementById("round-badge").innerText = `CHẶNG 1: STRUCTURE CHECK (${structIdx + 1}/${STRUCT_ITEMS.length})`;
+    document.getElementById("mc-prompt-title").innerText = "Cần điền từ loại gì vào chỗ trống?";
+    document.getElementById("mc-prompt-body").innerHTML = `<div class="sentence-box">${item.sentence}</div><p class="context-note">${item.context}</p>`;
+    let opts = honestyShuffle(item.options);
+    renderMCQuestion("mc-options-box", opts, item.correct, (isCorrect) => {
+        recordResult(id, `[Cấu trúc] "${item.sentence}"`, document.getElementById("mc-prompt-body").innerHTML, opts, item.correct, isCorrect);
+        incrementDone(1); structIdx++; showStructQuestion();
+    });
+}
+
+// ==================== CHẶNG 2: ĐẠI TỪ ĐÚNG VỊ TRÍ ====================
+function runPronounStage() {
+    hideAllSubGames();
+    currentSubGame = "pronoun";
+    document.getElementById("game-mc").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 2: Đại Từ Đúng Vị Trí";
+    pronounQueue = honestyShuffle(PRONOUN_ITEMS.map((p, i) => i));
+    pronounIdx = 0;
+    showPronounQuestion();
+}
+function showPronounQuestion() {
+    if (pronounIdx >= pronounQueue.length) { runVingVedStage(); return; }
+    let item = PRONOUN_ITEMS[pronounQueue[pronounIdx]];
+    let id = `pronoun-${pronounQueue[pronounIdx]}`;
+    document.getElementById("round-badge").innerText = `CHẶNG 2: PRONOUN POSITION (${pronounIdx + 1}/${PRONOUN_ITEMS.length})`;
+    document.getElementById("mc-prompt-title").innerText = "Chọn đại từ đúng vị trí:";
+    document.getElementById("mc-prompt-body").innerHTML = `<div class="sentence-box">${item.sentence}</div><p class="context-note">${item.context}</p>`;
+    let opts = honestyShuffle(item.options);
+    renderMCQuestion("mc-options-box", opts, item.correct, (isCorrect) => {
+        recordResult(id, `[Đại từ] "${item.sentence}"`, document.getElementById("mc-prompt-body").innerHTML, opts, item.correct, isCorrect);
+        incrementDone(1); pronounIdx++; showPronounQuestion();
+    });
+}
+
+// ==================== CHẶNG 3: V-ING vs V-ED ====================
+function runVingVedStage() {
+    hideAllSubGames();
+    currentSubGame = "vingved";
+    document.getElementById("game-mc").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 3: V-ing hay V-ed?";
+    vingvedQueue = honestyShuffle(VINGVED_ITEMS.map((v, i) => i));
+    vingvedIdx = 0;
+    showVingVedQuestion();
+}
+function showVingVedQuestion() {
+    if (vingvedIdx >= vingvedQueue.length) { runRecallStage(); return; }
+    let item = VINGVED_ITEMS[vingvedQueue[vingvedIdx]];
+    let id = `vingved-${vingvedQueue[vingvedIdx]}`;
+    document.getElementById("round-badge").innerText = `CHẶNG 3: V-ING/V-ED (${vingvedIdx + 1}/${VINGVED_ITEMS.length})`;
+    document.getElementById("mc-prompt-title").innerText = "Chọn dạng đúng:";
+    document.getElementById("mc-prompt-body").innerHTML = `<div class="sentence-box">${item.sentence}</div><p class="context-note">${item.context}</p>`;
+    let opts = honestyShuffle(item.options);
+    renderMCQuestion("mc-options-box", opts, item.correct, (isCorrect) => {
+        recordResult(id, `[V-ing/V-ed] "${item.sentence}"`, document.getElementById("mc-prompt-body").innerHTML, opts, item.correct, isCorrect);
+        incrementDone(1); vingvedIdx++; showVingVedQuestion();
+    });
+}
+
+// ==================== CHẶNG 4: CỤM TỪ ĐẶC BIỆT (RECALL) ====================
+function runRecallStage() {
+    hideAllSubGames();
+    currentSubGame = "recall";
+    document.getElementById("game-mc").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 4: Cụm Từ Đặc Biệt";
+    recallQueue = honestyShuffle(RECALL_ITEMS.map((r, i) => i));
+    recallIdx = 0;
+    showRecallQuestion();
+}
+function showRecallQuestion() {
+    if (recallIdx >= recallQueue.length) { runTransitiveStage(); return; }
+    let item = RECALL_ITEMS[recallQueue[recallIdx]];
+    let id = `recall-${recallQueue[recallIdx]}`;
+    document.getElementById("round-badge").innerText = `CHẶNG 4: STRUCTURE RECALL (${recallIdx + 1}/${RECALL_ITEMS.length})`;
+    document.getElementById("mc-prompt-title").innerText = item.question;
+    document.getElementById("mc-prompt-body").innerHTML = "";
+    let opts = honestyShuffle(item.options);
+    renderMCQuestion("mc-options-box", opts, item.correct, (isCorrect) => {
+        recordResult(id, `[Ghi nhớ] ${item.question}`, item.question, opts, item.correct, isCorrect);
+        incrementDone(1); recallIdx++; showRecallQuestion();
+    });
+}
+
+// ==================== CHẶNG 5: NỘI ĐỘNG hay NGOẠI ĐỘNG ====================
+function runTransitiveStage() {
+    hideAllSubGames();
+    currentSubGame = "trans";
+    document.getElementById("game-mc").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 5: Nội Động hay Ngoại Động?";
+    transQueue = honestyShuffle(TRANSITIVE_ITEMS.map((t, i) => i));
+    transIdx = 0;
+    showTransitiveQuestion();
+}
+function showTransitiveQuestion() {
+    if (transIdx >= transQueue.length) { runApplyStage(); return; }
+    let item = TRANSITIVE_ITEMS[transQueue[transIdx]];
+    let id = `trans-${transQueue[transIdx]}`;
+    document.getElementById("round-badge").innerText = `CHẶNG 5: TRANSITIVE CHECK (${transIdx + 1}/${TRANSITIVE_ITEMS.length})`;
+    document.getElementById("mc-prompt-title").innerHTML = `Động từ <strong style="color:var(--zenlish-blue)">"${item.verb}"</strong> là Nội động từ hay Ngoại động từ?`;
+    document.getElementById("mc-prompt-body").innerHTML = `<p class="context-note">Test: ${item.context}</p>`;
+    let opts = honestyShuffle(TRANSITIVE_OPTIONS);
+    renderMCQuestion("mc-options-box", opts, item.correct, (isCorrect) => {
+        recordResult(id, `[Nội/Ngoại động từ] "${item.verb}"`, `Động từ "${item.verb}" - ${item.context}`, opts, item.correct, isCorrect);
+        incrementDone(1); transIdx++; showTransitiveQuestion();
+    });
+}
+
+// ==================== CHẶNG 6: ÁP DỤNG TOÀN PHẦN ====================
+function runApplyStage() {
+    hideAllSubGames();
+    currentSubGame = "apply";
+    document.getElementById("game-mc").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 6: Áp Dụng Toàn Phần";
+    applyQueue = honestyShuffle(APPLY_ITEMS.map((a, i) => i));
+    applyIdx = 0;
+    showApplyQuestion();
+}
+function showApplyQuestion() {
+    if (applyIdx >= applyQueue.length) { runSurvivalStage(); return; }
+    let item = APPLY_ITEMS[applyQueue[applyIdx]];
+    let id = `apply-${applyQueue[applyIdx]}`;
+    document.getElementById("round-badge").innerText = `CHẶNG 6: FULL APPLICATION (${applyIdx + 1}/${APPLY_ITEMS.length})`;
+    document.getElementById("mc-prompt-title").innerText = "Chọn đáp án đúng (áp dụng đủ 3 bước):";
+    document.getElementById("mc-prompt-body").innerHTML = `<div class="sentence-box">${item.sentence}</div>`;
+    let opts = honestyShuffle(item.options);
+    renderMCQuestion("mc-options-box", opts, item.correct, (isCorrect) => {
+        recordResult(id, `[Áp dụng] "${item.sentence}" → ${item.correct}`, item.sentence, opts, item.correct, isCorrect);
+        incrementDone(1); applyIdx++; showApplyQuestion();
+    });
+}
+
+// ==================== CHẶNG 7: SURVIVAL (tổng hợp, 5s) ====================
+function buildSurvivalPool() {
+    let pool = [];
+    STRUCT_ITEMS.forEach((it, i) => pool.push({ prompt: it.sentence, options: it.options, correct: it.correct }));
+    PRONOUN_ITEMS.forEach((it, i) => pool.push({ prompt: it.sentence, options: it.options, correct: it.correct }));
+    VINGVED_ITEMS.forEach((it, i) => pool.push({ prompt: it.sentence, options: it.options, correct: it.correct }));
+    APPLY_ITEMS.forEach((it, i) => pool.push({ prompt: it.sentence, options: it.options, correct: it.correct }));
+    return honestyShuffle(pool).slice(0, 30);
+}
+function runSurvivalStage() {
+    hideAllSubGames();
+    currentSubGame = "survival";
+    document.getElementById("game-survival").style.display = 'block';
+    document.getElementById("stage-title").innerText = "Chặng 7: Tốc Biến Sinh Tồn";
+    document.getElementById("survival-countdown").style.display = 'inline-block';
+    survivalQueue = buildSurvivalPool();
+    survivalIdx = 0;
+    showSurvivalQuestion();
+}
+function showSurvivalQuestion() {
+    clearInterval(survivalTimer);
+    if (survivalIdx >= survivalQueue.length) { finishMainJourney(); return; }
+    let item = survivalQueue[survivalIdx];
+    let id = `survival-${survivalIdx}`;
+    survivalSecs = 5;
+    document.getElementById("survival-countdown").innerText = `${survivalSecs}s`;
+    document.getElementById("round-badge").innerText = `CHẶNG 7: EXPRESS CHALLENGE (${survivalIdx + 1}/${survivalQueue.length})`;
+    document.getElementById("survival-prompt").innerHTML = `<div class="sentence-box">${item.prompt}</div>`;
+    let box = document.getElementById("survival-options-box"); box.innerHTML = "";
+    let opts = honestyShuffle(item.options);
+    opts.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.className = "survival-btn"; btn.innerText = opt;
+        btn.onclick = () => resolveSurvival(opt === item.correct, btn, item.correct);
+        box.appendChild(btn);
+    });
+    survivalTimer = setInterval(() => {
+        survivalSecs--;
+        document.getElementById("survival-countdown").innerText = `${survivalSecs}s`;
+        if (survivalSecs <= 0) { clearInterval(survivalTimer); resolveSurvival(false, null, item.correct); }
+    }, 1000);
+    function resolveSurvival(isCorrect, btn, correctText) {
+        clearInterval(survivalTimer);
+        document.querySelectorAll(".survival-btn").forEach(b => b.style.pointerEvents = "none");
+        if (btn) btn.classList.add(isCorrect ? "correct" : "wrong");
+        if (!isCorrect) document.querySelectorAll(".survival-btn").forEach(b => { if (b.innerText === correctText) b.classList.add("correct"); });
+        recordResult(id, `[Sinh tồn] "${item.prompt}" → ${item.correct}`, item.prompt, opts, item.correct, isCorrect);
+        incrementDone(1);
+        setTimeout(() => { survivalIdx++; showSurvivalQuestion(); }, isCorrect ? 500 : 1100);
+    }
+}
+
+// ==================== SAU HÀNH TRÌNH CHÍNH: MASTERY & CHỐT HẠ ====================
+function finishMainJourney() { checkMasteryThreshold(); }
+function checkMasteryThreshold() {
+    let masteredCount = itemRegistry.filter(it => isItemMastered(it.id)).length;
+    let pct = itemRegistry.length ? (masteredCount / itemRegistry.length) * 100 : 100;
+    if (pct >= 90 || chothaRoundNum >= 6) { finishQuiz(pct); return; }
+    let weakItems = itemRegistry.filter(it => !isItemMastered(it.id));
+    chothaRoundNum++;
+    runChotHaStage(weakItems);
+}
+function runChotHaStage(weakItems) {
+    hideAllSubGames();
+    currentSubGame = "chotha";
+    document.getElementById("game-chotha").style.display = 'block';
+    document.getElementById("stage-title").innerText = `Chốt Hạ — Vòng ${chothaRoundNum}`;
+    document.getElementById("round-badge").innerText = `CHỐT HẠ VÒNG ${chothaRoundNum} — ${weakItems.length} CÂU CẦN LÀM LẠI`;
+    chothaQueue = honestyShuffle(weakItems);
+    chothaIdx = 0;
+    showChotHaQuestion();
+}
+function showChotHaQuestion() {
+    if (chothaIdx >= chothaQueue.length) { checkMasteryThreshold(); return; }
+    let it = chothaQueue[chothaIdx];
+    document.getElementById("chotha-prompt-body").innerHTML = it.prompt.includes("<div") ? it.prompt : `<div class="sentence-box">${it.prompt}</div>`;
+    let opts = honestyShuffle(it.options);
+    renderMCQuestion("chotha-options-box", opts, it.correct, (isCorrect) => {
+        masteryRecord[it.id].chotha = isCorrect;
+        updateMasteryCounter();
+        chothaIdx++; showChotHaQuestion();
+    });
+}
+
+// ==================== KẾT THÚC & CHỨNG NHẬN ====================
+function finishQuiz(finalPct) {
+    clearInterval(timerInterval); clearInterval(survivalTimer);
+    document.getElementById("screen-game").classList.remove("active");
+    document.getElementById("screen-result").classList.add("active");
+    document.getElementById("status-area").style.display = "none";
+    document.getElementById("progress-area").style.display = "none";
+    setProgress(100);
+    let m = Math.floor(elapsedSeconds / 60), s = elapsedSeconds % 60;
+    let timeStr = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    let roundedPct = Math.round(finalPct);
+    document.getElementById("celebration-title").innerText = roundedPct >= 97 ? "XUẤT SẮC — NẮM VỮNG GẦN TUYỆT ĐỐI!" : "CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH CHECKLIST!";
+    document.getElementById("result-summary").innerText = `Học viên ${studentName} đã hoàn thành checklist Câu Từ Loại, thời gian: ${timeStr}.`;
+    document.getElementById("mastery-pct-display").innerText = `${roundedPct}%`;
+    generateCertificate(studentName, roundedPct, timeStr);
+    buildReviewSection();
+}
+function generateCertificate(name, pct, timeStr) {
+    let canvas = document.getElementById("canvas-cert"); let ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 800, 550);
+    ctx.strokeStyle = "#0037f4"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, 760, 510);
+    ctx.strokeStyle = "#ff7900"; ctx.lineWidth = 2; ctx.strokeRect(34, 34, 732, 482);
+    ctx.fillStyle = "#0037f4"; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("ZENLISH TOEIC SYSTEM", 400, 95);
+    ctx.fillStyle = "#ff7900"; ctx.font = "bold 13px sans-serif"; ctx.fillText("CHECKLIST CÂU TỪ LOẠI - WORD FORM", 400, 120);
+    ctx.fillStyle = "#1e293b"; ctx.font = "bold 24px sans-serif"; ctx.fillText("CHỨNG NHẬN HOÀN THÀNH", 400, 195);
+    ctx.fillStyle = "#64748b"; ctx.font = "italic 16px sans-serif"; ctx.fillText("Xác nhận học viên đã nắm chắc chiến lược và công thức:", 400, 235);
+    ctx.fillStyle = "#0037f4"; ctx.font = "bold 32px sans-serif"; ctx.fillText(name, 400, 290);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 20px sans-serif";
+    ctx.fillText(`ĐẠT ${pct}% ĐỘ CHÍNH XÁC — CÂU TỪ LOẠI (WORD FORM)`, 400, 355);
+    ctx.fillStyle = "#16a34a"; ctx.font = "bold 18px sans-serif";
+    ctx.fillText(`Thời gian hoàn thành: ${timeStr}`, 400, 395);
+    ctx.fillStyle = "#64748b"; ctx.font = "14px sans-serif"; ctx.fillText(`Hà Nội, Tháng 07 năm 2026`, 400, 475);
+}
+function downloadCertificate() {
+    let canvas = document.getElementById("canvas-cert"); let link = document.createElement("a");
+    link.download = `Zenlish_ChungNhan_${studentName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL("image/png"); link.click();
+}
+function buildReviewSection() {
+    let box = document.getElementById("review-list-content"); box.innerHTML = "";
+    let weakOnes = itemRegistry.filter(it => masteryRecord[it.id].correct === false);
+    if (weakOnes.length === 0) {
+        box.innerHTML = `<p style="color:var(--success); font-weight:bold;">Không có câu nào sai ngay từ lần đầu — tuyệt vời!</p>`;
+        return;
+    }
+    weakOnes.forEach((it, index) => {
+        let div = document.createElement("div"); div.className = "review-item";
+        div.innerHTML = `<strong>${index + 1}.</strong> ${it.label}<br><small style="color:var(--gray)">Đáp án đúng: ${it.correct}</small>`;
+        box.appendChild(div);
+    });
+}
+function toggleTheorySection() {
+    let box = document.getElementById("review-box");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+    if (box.style.display === "block") box.scrollIntoView({ behavior: 'smooth' });
+}
+function restartQuiz() {
+    clearInterval(timerInterval); clearInterval(survivalTimer);
+    document.getElementById("screen-result").classList.remove("active");
+    document.getElementById("review-box").style.display = "none";
+    document.getElementById("screen-game").classList.add("active");
+    document.getElementById("status-area").style.display = "flex";
+    document.getElementById("progress-area").style.display = "block";
+    document.getElementById("timer").innerText = "00:00";
+    setProgress(0);
+    resetStateAndStart();
+}
+</script>
+</body>
+</html>
